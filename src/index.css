@@ -1,0 +1,180 @@
+@import "tailwindcss";
+
+:root {
+  /* ==================== PALETA FIRMA ENGENHARIA ==================== */
+  --azul-firma: #0A3D9E;
+  --azul-profundo: #0B2A6B;
+  --azul-medio: #1F5BC4;
+  --azul-gelo: #EAF0FA;
+  --branco: #FFFFFF;
+  --grafite: #1E2533;
+  --cinza: #5B6475;
+  --verde-whatsapp: #25D366;
+  --borda-tecnica: #D5E0F2;
+
+  /* ==================== SISTEMA DE MOTION (AJUSTÁVEL) ==================== */
+  /* Durações: altere estes tokens para deixar o site mais rápido ou mais suave */
+  --motion-fast: 180ms;      /* Hover, clique e feedback imediato (150–200ms) */
+  --motion-medium: 500ms;    /* Entradas de blocos e seções no scroll (400–600ms) */
+  --motion-slow: 950ms;      /* Sequência inicial do Hero (800–1200ms) */
+
+  /* Curvas de aceleração (Easing) */
+  --ease-entrance: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-exit: ease-out;
+
+  /* Cadência e deslocamento */
+  --motion-stagger-ms: 75ms; /* Intervalo entre cards irmãos (60–100ms) */
+  --motion-distance: 28px;   /* Deslocamento vertical nas entradas (24–40px) */
+  --cta-pulse-interval: 6s;  /* Intervalo do brilho sutil no CTA principal */
+}
+
+@theme {
+  --font-display: 'Montserrat', system-ui, sans-serif;
+  --font-sans: 'Open Sans', system-ui, -apple-system, sans-serif;
+  --color-azul-firma: #0A3D9E;
+  --color-azul-profundo: #0B2A6B;
+  --color-azul-medio: #1F5BC4;
+  --color-azul-gelo: #EAF0FA;
+  --color-grafite: #1E2533;
+  --color-cinza: #5B6475;
+  --color-whatsapp: #25D366;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+    color: var(--grafite);
+    background-color: var(--branco);
+  }
+
+  h1, h2, h3, h4, .font-display {
+    font-family: var(--font-display);
+  }
+
+  p {
+    line-height: 1.6;
+  }
+}
+
+/* Textura sutil de faixas diagonais paralelas (~30°, ângulo isométrico da logo) */
+.bg-diagonal-stripes {
+  background-image: repeating-linear-gradient(
+    -30deg,
+    rgba(255, 255, 255, 0.04) 0px,
+    rgba(255, 255, 255, 0.04) 14px,
+    transparent 14px,
+    transparent 34px
+  );
+}
+
+.bg-diagonal-stripes-light {
+  background-image: repeating-linear-gradient(
+    -30deg,
+    rgba(10, 61, 158, 0.035) 0px,
+    rgba(10, 61, 158, 0.035) 12px,
+    transparent 12px,
+    transparent 32px
+  );
+}
+
+/* Cortes diagonais entre seções seguindo o ângulo da logo */
+.hero-clip-diagonal {
+  clip-path: polygon(0 0, 100% 0, 100% 88%, 50% 100%, 0 90%);
+}
+
+@media (max-width: 767px) {
+  .hero-clip-diagonal {
+    clip-path: polygon(0 0, 100% 0, 100% 93%, 50% 100%, 0 95%);
+  }
+}
+
+/* Moldura hexagonal isométrica */
+.clip-hexagon {
+  clip-path: polygon(50% 0%, 93.3% 25%, 93.3% 75%, 50% 100%, 6.7% 75%, 6.7% 25%);
+}
+
+.btn-tech {
+  font-family: var(--font-display);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  border-radius: 6px;
+  transition: transform var(--motion-fast) var(--ease-entrance),
+    background-color var(--motion-fast) var(--ease-entrance),
+    border-color var(--motion-fast) var(--ease-entrance),
+    box-shadow var(--motion-fast) var(--ease-entrance);
+}
+
+.btn-tech:active {
+  transform: scale(0.97);
+}
+
+.card-tech {
+  border-radius: 8px;
+}
+
+/* Brilho discreto a cada ~6s usando apenas transform e opacity (GPU-only) */
+@keyframes ctaSheen {
+  0%, 78% {
+    transform: translateX(-160%) skewX(-22deg);
+    opacity: 0;
+  }
+  84% {
+    opacity: 0.35;
+  }
+  96%, 100% {
+    transform: translateX(260%) skewX(-22deg);
+    opacity: 0;
+  }
+}
+
+.cta-sheen-overlay {
+  position: absolute;
+  inset: 0;
+  width: 45%;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.55) 50%,
+    transparent 100%
+  );
+  pointer-events: none;
+  animation: ctaSheen var(--cta-pulse-interval) var(--ease-entrance) infinite;
+}
+
+/* Flutuação contínua sutil no visual do Hero (pausada via .motion-paused quando aba inativa) */
+@keyframes heroSubtleFloat {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-7px);
+  }
+}
+
+.hero-float {
+  animation: heroSubtleFloat 5.5s ease-in-out infinite;
+}
+
+.motion-paused .hero-float,
+.motion-paused .cta-sheen-overlay {
+  animation-play-state: paused !important;
+}
+
+/* Acessibilidade: desativar movimentos contínuos e deslocamentos quando prefers-reduced-motion ativo */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .hero-float,
+  .cta-sheen-overlay {
+    animation: none !important;
+  }
+  .btn-tech {
+    transition: background-color var(--motion-fast) ease, border-color var(--motion-fast) ease;
+  }
+  .btn-tech:active {
+    transform: none;
+  }
+}
